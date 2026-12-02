@@ -49,7 +49,15 @@ def sacar(*, saldo, valor, extrato, limite, numero_saques, limite_saques):
     else:
         print("\n@@@ Operação falhou! O valor informado é inválido. @@@")
 
-    return saldo, extrato
+    # numero_saques também precisa voltar: sem isso o limite diário nunca era aplicado
+    return saldo, extrato, numero_saques
+
+
+def ler_valor(mensagem):
+    try:
+        return float(input(mensagem).replace(",", "."))
+    except ValueError:
+        return 0  # valor inválido: depositar e sacar já recusam valores <= 0
 
 
 def exibir_extrato(saldo, /, *, extrato):
@@ -118,14 +126,14 @@ def main():
         opcao = menu()
 
         if opcao == "d":
-            valor = float(input("Informe o valor do depósito: "))
+            valor = ler_valor("Informe o valor do depósito: ")
 
             saldo, extrato = depositar(saldo, valor, extrato)
 
         elif opcao == "s":
-            valor = float(input("Informe o valor do saque: "))
+            valor = ler_valor("Informe o valor do saque: ")
 
-            saldo, extrato = sacar(
+            saldo, extrato, numero_saques = sacar(
                 saldo=saldo,
                 valor=valor,
                 extrato=extrato,
@@ -157,4 +165,5 @@ def main():
             print("Operação inválida, por favor selecione novamente a operação desejada.")
 
 
-main()
+if __name__ == "__main__":
+    main()
